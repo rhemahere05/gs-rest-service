@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "node .github/hooks/hook.cjs sessionStart",
+        "powershell": "node .github\\hooks\\hook.cjs sessionStart",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "node .github/hooks/hook.cjs preToolUse",
+        "powershell": "node .github\\hooks\\hook.cjs preToolUse",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "node .github/hooks/hook.cjs postToolUse",
+        "powershell": "node .github\\hooks\\hook.cjs postToolUse",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "type": "command",
+        "bash": "node .github/hooks/hook.cjs postToolUseFailure",
+        "powershell": "node .github\\hooks\\hook.cjs postToolUseFailure",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "node .github/hooks/hook.cjs sessionEnd",
+        "powershell": "node .github\\hooks\\hook.cjs sessionEnd",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
