@@ -1,6 +1,6 @@
 # PR title
 
-Add automated REST API documentation synchronization
+Add automated REST API documentation sync and Agentic SDLC framework
 
 ## Summary
 
@@ -8,7 +8,8 @@ Add a standalone Java 17 Maven tool that analyzes supported Spring REST
 controller source, generates a Markdown API reference, and checks it for
 drift. This reduces manual documentation effort and helps reviewers detect
 outdated API references without changing application behavior or rewriting
-the existing tutorial.
+the existing tutorial. Include the learning project's custom agents, skills,
+instructions, hooks, and supporting framework records.
 
 ## Changes made
 
@@ -29,12 +30,27 @@ the existing tutorial.
   implementation planning, review, remediation, and verification evidence.
 - `CHANGELOG.md` and `pr-description.md`: unreleased change summary and
   prepared PR description and review checklist.
+- `.github\agents\` and `.github\skills\`: seven custom agent definitions
+  and four skills for the SDLC learning workflow.
+- `.github\copilot-instructions.md`, `.github\instructions\`, and
+  `.github\hooks\`: repository and scoped instructions, advisory hook
+  configuration, and isolated hook fixtures.
+- `agentic-sdlc-requirements.md`, `agentic-sdlc-impl-plan.md`,
+  `agentic-sdlc-design-review.md`, `agentic-sdlc-verification-report.md`,
+  and `agentic-hooks-report.md`: framework goals, planning, and evidence.
 
 The tool leaves `README.adoc` and existing application source unchanged.
 Unsupported constructs fail rather than being silently omitted; uncertain
 details are marked `unknown` with warnings.
 
 ## Test evidence
+
+Current Windows recheck on 2026-12-19:
+
+- `doc-check verify`: **59 passed, 3 skipped**, no failures or errors;
+  documentation validation passed.
+- Existing application tests: **2 passed**, no skips, failures, or errors.
+- Hook fixtures: **6 passed**, no skips or failures.
 
 From `verification-report.md`, on Windows with Java 17 and Maven wrapper
 3.9.16:
@@ -50,6 +66,10 @@ From `verification-report.md`, on Windows with Java 17 and Maven wrapper
   unwanted reference changes.
 - `README.adoc` and existing application source were unchanged in the
   protected-file checks.
+- Six isolated hook fixture tests passed on Windows. The seven agent roles were
+  invoked for read-only reviews through the session agent tool; a later
+  demonstration manually relayed results. Neither establishes native VS Code
+  handoffs or actual hook execution.
 
 ```powershell
 .\complete\mvnw.cmd --batch-mode --no-transfer-progress -f .\doc-sync\pom.xml -Pdoc-generate verify
@@ -70,6 +90,14 @@ From `verification-report.md`, on Windows with Java 17 and Maven wrapper
 - Static analysis cannot guarantee runtime registrations, negotiated media,
   serialized properties, or behavior outside the supported Spring subset.
   A comprehensive dependency-security scan was not performed.
+- **Restricted workspace and independent fail-closed enforcement: deferred.**
+  The user approved a learning-submission exception; the corresponding
+  framework acceptance criteria remain blocked, and no security sign-off is
+  claimed. Hooks and instructions alone are not security boundaries.
+- **NOT VERIFIED:** VS Code agent discovery, automatic instruction inclusion,
+  actual hook execution, technical approval enforcement, and reuse in a second
+  project. The full T01–T03 safety work and later framework tasks are not
+  complete; see the framework reports.
 
 ## Reviewer checklist
 
@@ -79,3 +107,5 @@ From `verification-report.md`, on Windows with Java 17 and Maven wrapper
 - [ ] Review the GitHub Actions trigger, permissions, and validation command.
 - [ ] Verify existing application behavior and `README.adoc` remain unchanged.
 - [ ] Confirm the outstanding verification gaps and security limitations are acceptable.
+- [ ] Review the framework configuration and learning-submission exception;
+  do not treat procedural approval or synthetic tests as enforced controls.

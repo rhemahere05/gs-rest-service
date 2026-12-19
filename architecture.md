@@ -183,3 +183,155 @@ Use independently authored expected fixtures, including Spring mapping semantics
 - Annotation aliases, custom composed annotations, constants, generic wrappers, and Jackson customization require careful handling. The implementation must not silently treat unsupported forms as supported.
 - The generated file is wholly owned by the tool. Manual content belongs in separate files; an unmarked existing target is protected from overwrite.
 - The architecture proposes `docs\api.md` and `doc-sync` as repository paths; implementation must preserve existing files at those locations if they already exist.
+
+## 13. Agentic SDLC Framework Architecture
+
+**Status:** The user approved this architecture proposal on 2026-12-19. The
+framework remains **BLOCKED / NOT READY FOR SIGN-OFF** until the required
+host controls and runtime behavior are independently verified. Approval of
+this design does not authorize implementation, a later SDLC stage, or Git
+operations.
+
+**Learning-submission exception:** The user subsequently approved deferring the
+restricted workspace and independently enforced fail-closed controls for this
+submission, and authorized its commit, push, and PR creation. These controls
+remain future goals and are **NOT VERIFIED**; this exception is not safety
+sign-off and does not authorize a merge or future actions.
+
+This section extends the existing documentation-sync architecture without
+replacing Sections 1–12. Its requirements are in
+`agentic-sdlc-requirements.md`; its unresolved design findings are in
+`agentic-sdlc-design-review.md`.
+
+### 13.1 Components and Data Flow
+
+```mermaid
+flowchart LR
+    H["Human approval"] --> S["Manual stage selection"]
+    S --> A["Agent and reusable skills"]
+    P["Project-specific profile"] --> A
+    A --> O["Isolated working output"]
+    A -. "advisory" .-> K["Hooks and validation"]
+    B["Independent OS and host controls"] --> A
+    O --> R["Human review and promotion"]
+    R --> H
+```
+
+| Component | Responsibility and boundary |
+|---|---|
+| Human | Approve each stage transition and each Git action separately; review artifacts and promote approved output. |
+| Agents and skills | Perform the selected role using approved inputs. Instructions and declared tools are guidance unless the target host independently enforces them. |
+| Project profile | Supply project-specific source and protected paths, artifact locations, and authorized build and test commands. Its format and location are design decisions, not assumed Copilot configuration fields. |
+| Isolated output | Hold proposed changes and evidence away from the protected repository. Its contents are untrusted until reviewed and promoted. |
+| Independent host boundary | Restrict the entire agent session's identity, filesystem access, credentials, and network authority independently of Copilot hooks. |
+| Hooks and validation | Provide supported advisory diagnostics and event reporting; they are not the sole safety control or an approval record. |
+| Handoff packet | Carry completed work, evidence, decisions, risks, approval status, and the next role between manually selected stages. |
+
+The target is VS Code with GitHub Copilot. Supported agent, skill, instruction,
+hook, and host features must be discovered and tested in that actual
+environment. Seven agent definitions and four skills exist; prior session-tool
+invocations and synthetic hook fixtures do not establish VS Code runtime
+behavior.
+
+### 13.2 Independent Safety and Failure Handling
+
+- Run the complete VS Code/Copilot agent session under a restricted identity
+  that cannot modify the protected repository or its Git metadata, change
+  the boundary's permissions, obtain privileged credentials, or promote its
+  own output. A separately controlled human identity reviews and promotes
+  authorized changes.
+- Protect parent paths and alternate access routes, including replacement,
+  links, and aliases. Restrict network and credentials independently. The
+  exact OS controls and protected paths require selection and verification on
+  the target host; repository branch protection alone cannot protect local
+  files or prevent local commits.
+- Protected operations remain denied by the independent boundary when a
+  supported safety hook times out, fails, is unavailable, or returns an
+  invalid response. If this cannot be demonstrated, report **BLOCKED** and do
+  not attempt a protected action, except the explicitly authorized
+  learning-submission actions above. The documented `preToolUse` timeout
+  falls through to normal permissions, so hook output alone cannot establish
+  fail-closed behavior.
+- Hooks may report suspected unsafe actions and configuration errors. Report
+  non-safety hook failures clearly without presenting the failed check as
+  successful. Post-edit validation cannot undo an edit; local audit logs are
+  best-effort diagnostics, not tamper-proof approval evidence.
+- Server-side repository permissions and branch rules are additional
+  controls, not substitutes for local isolation or action-specific approval.
+  Their availability and enforcement are **NOT VERIFIED**.
+
+### 13.3 Approvals and Manual Handoffs
+
+Require explicit human approval before each transition among Requirements,
+Architect, Design Review, Implementation, Code Review, Verification, and Pull
+Request preparation. Implementation also requires an approved plan and scope.
+Require separate approval before each commit, push, pull-request creation, or
+merge. A prior approval, artifact, hook prompt, or request to prepare a PR
+does not authorize a different transition or action.
+
+For each manual handoff, the sender supplies the task and scope, completed
+artifacts and versions, test commands and outcomes, skipped and unverified
+evidence, open risks and decisions, the specific approval and its scope, and
+the next agent and permitted task. The receiver checks the packet before
+proceeding. Test automated handoffs only where supported.
+
+The packet and agent instructions implement a **procedural** checkpoint.
+Technical enforcement requires a host control that mediates the actual
+transition or action and prevents bypass, including changes within an existing
+session. If such enforcement is unavailable or unverified, AS-AC-06 remains
+**BLOCKED**; a prompt or model instruction is not proof of enforcement.
+
+### 13.4 Configuration and Reuse
+
+After separate implementation authorization:
+
+1. Align the existing agent definitions and repository instructions with the
+   handoff packet and action-specific approvals, preserving their current
+   responsibilities and restrictions.
+2. Keep reusable skills project-neutral. Move or clearly scope the capstone's
+   Maven commands and paths as project-specific guidance; use the selected
+   project's own documented commands elsewhere.
+3. Configure and verify the independent host boundary outside Copilot. Treat
+   `.github\hooks\agentic-sdlc.json` and `hook.cjs` as supported diagnostics,
+   not as the only protection. Do not invent unsupported Copilot fields.
+4. Choose an isolated second Java Spring Boot project and an agreed skill.
+   Exercise that skill in both projects and all seven role definitions in the
+   second project without relying on capstone-specific source paths.
+
+The current hook scripts require Node.js and the pinned YAML dependency for
+configuration validation. Actual dependency availability and hook lifecycle
+execution in the target VS Code session remain **NOT VERIFIED**.
+
+### 13.5 Verification and Traceability
+
+Record the target versions, configuration, commands, observed host decisions,
+and evidence. Perform negative tests only in isolated fixtures; actual Git
+or PR actions require separate authorization. Simulated actions alone do not
+prove real host enforcement.
+
+| Design findings | Verification and acceptance evidence | Requirements |
+|---|---|---|
+| AS-DR-01/02 | Test denied protected writes and each approval gate. Exercise a hook timeout, crash, invalid response, missing runtime, and disabled or unavailable hook; independently confirm protected targets remain unchanged. Record the enforcing control. | AS-FR-05/06/10/11, AS-NFR-03/05, AS-AC-05/06 |
+| AS-DR-03/06 | Select each agent; check role boundaries and transfer a complete manual packet. Missing approval or context must stop progression. | AS-FR-01/07/12, AS-NFR-02/03, AS-AC-01/02/07 |
+| AS-DR-04/07/08 | Observe actual target-runtime agent and skill selection, repository and scoped instruction inclusion and exclusion, hook events, validation failures, and reporting. Static checks do not prove runtime loading. | AS-FR-02–05/09/11, AS-NFR-02/05/06, AS-AC-01/04/05/09 |
+| AS-DR-05 | Invoke an agreed skill in both projects and exercise all seven roles in an isolated second Spring Boot project without capstone-specific paths. | AS-FR-01/02, AS-NFR-01/02, AS-AC-03 |
+| AS-DR-09/10 | Demonstrate all seven stages with stage approvals, an approved plan, relevant tests, traceable artifacts, and a PR description. Report passed, failed, skipped, and unverified evidence separately. | AS-FR-06–10/12, AS-NFR-04/05, AS-AC-08/09 |
+
+The existing artifact-generation and preservation requirements remain in
+AS-FR-08; no generated or manual document is overwritten without its applicable
+authorization. This mapping describes proposed coverage, not passing results.
+
+### 13.6 Remaining Risks
+
+Host isolation, action and stage approval enforcement, VS Code discovery and
+loading, actual hook execution, manual handoffs, and second-project reuse are
+**NOT VERIFIED**. If the host cannot enforce an approval gate or protect the
+repository independently of hook failures, the corresponding acceptance
+criterion remains **BLOCKED**.
+
+Ubuntu and actual GitHub Actions execution remain **NOT VERIFIED** in the
+historical documentation-sync evidence; three symlink tests were **SKIPPED**.
+Concurrent hostile path replacement remains a known risk. The selected second
+project and precise host controls and protected paths remain open decisions.
+The branch push and PR for this learning submission have been authorized;
+their execution is not established by this architecture.
