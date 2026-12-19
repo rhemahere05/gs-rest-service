@@ -1,0 +1,26 @@
+name: API documentation check
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+
+      - name: Test and validate API documentation
+        run: ./complete/mvnw --batch-mode --no-transfer-progress -f ./doc-sync/pom.xml -Pdoc-check verify
